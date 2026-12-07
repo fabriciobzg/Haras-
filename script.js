@@ -141,8 +141,8 @@ function rolarAte(destino) {
   const inicio = window.scrollY;
   const distancia = limite(destino()) - inicio;
   if (Math.abs(distancia) < 2) return;
-  // Mais longe = um pouco mais demorado, entre 0,8 e 2,2 segundos
-  const duracao = Math.min(2200, Math.max(800, 500 + Math.abs(distancia) * 0.32));
+  // Mais longe = um pouco mais demorado, entre 0,6 e 1,5 segundo
+  const duracao = Math.min(1500, Math.max(600, 400 + Math.abs(distancia) * 0.2));
   const suavizar = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   const comeco = performance.now();
   if (rolagemAtiva) cancelAnimationFrame(rolagemAtiva);

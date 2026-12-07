@@ -53,13 +53,15 @@ menuBotao.addEventListener("click", () => {
 });
 menu.querySelectorAll("a").forEach((a) => a.addEventListener("click", fecharMenu));
 
-// Galeria
+// Galeria (fotos em pé têm tamanho 479x720; as deitadas, 720x479)
+const EM_PE = { "08": [500, 720], "19": 1, "25": 1, "18": 1, "37": 1, "27": 1, "22": 1, "29": 1, "36": 1, "41": 1, "32": 1 };
 const grade = document.getElementById("galeriaGrade");
 FOTOS.forEach(([n, alt], i) => {
   const b = document.createElement("button");
   b.type = "button";
   b.setAttribute("aria-label", "Ampliar foto: " + alt);
-  b.innerHTML = `<img src="img/foto-${n}-p.webp" alt="${alt}" loading="lazy">`;
+  const [w, h] = Array.isArray(EM_PE[n]) ? EM_PE[n] : EM_PE[n] ? [479, 720] : [720, 479];
+  b.innerHTML = `<img src="img/foto-${n}-p.webp" alt="${alt}" width="${w}" height="${h}" loading="lazy">`;
   b.addEventListener("click", () => abrirLupa(i));
   grade.appendChild(b);
 });
@@ -128,3 +130,42 @@ if ("IntersectionObserver" in window) {
   }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
   alvos.forEach((el) => { el.classList.add("surge"); obs.observe(el); });
 }
+
+// Rolagem que "caminha" pelo site ao clicar nos links do menu
+const ALTURA_TOPO = 72;
+let rolagemAtiva = null;
+// destino(): devolve onde parar, recalculado a cada quadro (se uma foto
+// carregar no caminho e a página crescer, o fim acompanha)
+function rolarAte(destino) {
+  const limite = (y) => Math.max(0, Math.min(y, document.documentElement.scrollHeight - window.innerHeight));
+  const inicio = window.scrollY;
+  const distancia = limite(destino()) - inicio;
+  if (Math.abs(distancia) < 2) return;
+  // Mais longe = um pouco mais demorado, entre 0,8 e 2,2 segundos
+  const duracao = Math.min(2200, Math.max(800, 500 + Math.abs(distancia) * 0.32));
+  const suavizar = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const comeco = performance.now();
+  if (rolagemAtiva) cancelAnimationFrame(rolagemAtiva);
+  const passo = (agora) => {
+    const t = Math.min(1, (agora - comeco) / duracao);
+    window.scrollTo(0, inicio + (limite(destino()) - inicio) * suavizar(t));
+    rolagemAtiva = t < 1 ? requestAnimationFrame(passo) : null;
+  };
+  rolagemAtiva = requestAnimationFrame(passo);
+}
+// Se a pessoa mexer na tela no meio do caminho, para a animação
+["wheel", "touchstart", "keydown"].forEach((ev) =>
+  window.addEventListener(ev, () => {
+    if (rolagemAtiva) { cancelAnimationFrame(rolagemAtiva); rolagemAtiva = null; }
+  }, { passive: true })
+);
+document.querySelectorAll('a[href^="#"]').forEach((link) => {
+  link.addEventListener("click", (e) => {
+    const id = link.getAttribute("href");
+    const alvo = id === "#inicio" ? document.body : document.querySelector(id);
+    if (!alvo) return;
+    e.preventDefault();
+    rolarAte(() => (id === "#inicio" ? 0 : alvo.getBoundingClientRect().top + window.scrollY - ALTURA_TOPO));
+    history.replaceState(null, "", id);
+  });
+});

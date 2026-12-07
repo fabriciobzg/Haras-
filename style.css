@@ -16,7 +16,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+html { scroll-padding-top: 76px; }
 body {
   margin: 0;
   background: var(--fundo);
@@ -261,7 +261,6 @@ p { margin: 0 0 1em; }
 .surge { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
 .surge.visivel { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
   .surge { opacity: 1; transform: none; transition: none; }
   .btn, .cartao, .galeria__grade img { transition: none; }
 }
